@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Evaluation System — Phased Delivery Roadmap (ADO #18479)</title>
+<style>
+  :root {
+    --bg-0: #0B1220;
+    --bg-1: #0F172A;
+    --bg-2: #111827;
+    --surface: #1E293B;
+    --border: #334155;
+    --border-soft: #1F2937;
+    --text-1: #F1F5F9;
+    --text-2: #CBD5E1;
+    --text-3: #94A3B8;
+    --text-4: #64748B;
+    --blue: #3B82F6;
+    --blue-soft: #60A5FA;
+    --green: #10B981;
+    --green-soft: #34D399;
+    --violet: #8B5CF6;
+    --violet-soft: #A78BFA;
+    --amber: #D97706;
+    --amber-soft: #FBBF24;
+    --red: #EF4444;
+    --red-soft: #FCA5A5;
+    --gray-soft: #94A3B8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg-0);
+    color: var(--text-1);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    scroll-behavior: smooth;
+  }
+  .page { max-width: 1200px; margin: 0 auto; padding: 40px 28px 80px; }
+
+  /* ── Hero ──────────────────────────────────────────────────── */
+  .hero {
+    background: linear-gradient(180deg, rgba(59,130,246,0.15), rgba(59,130,246,0.02));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 32px;
+    margin-bottom: 28px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(148,163,184,0.06) 1px, transparent 1px);
+    background-size: 22px 22px; pointer-events: none;
+  }
+  .hero-inner { position: relative; z-index: 1; }
+  .kicker {
+    display: inline-block; font-size: 11px; letter-spacing: 1.6px;
+    text-transform: uppercase; color: var(--blue-soft); font-weight: 700; margin-bottom: 10px;
+  }
+  h1 { margin: 0 0 10px; font-size: 34px; font-weight: 800; line-height: 1.2; color: var(--text-1); }
+  .tagline { font-size: 16px; color: var(--text-2); margin: 0 0 22px; max-width: 820px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--text-3); }
+  .meta-pill {
+    background: rgba(15,23,42,0.6); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 999px;
+  }
+  .meta-pill strong { color: var(--text-1); font-weight: 700; }
+
+  .answer-box {
+    margin-top: 24px; padding: 18px 22px;
+    background: rgba(15,23,42,0.6);
+    border-left: 3px solid var(--blue-soft);
+    border-radius: 8px; font-size: 14px; color: var(--text-2);
+  }
+  .answer-box .lead { color: var(--text-1); font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+
+  /* ── Interactive architecture evolution ─────────────────────── */
+  .evolution {
+    background: rgba(15,23,42,0.6);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px 26px;
+    margin-bottom: 28px;
+  }
+  .evolution-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 14px; margin-bottom: 18px;
+  }
+  .evolution-title {
+    font-size: 13px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text-3); font-weight: 700;
+  }
+  .evolution-title strong { color: var(--text-1); }
+  .hint { font-size: 12px; color: var(--text-3); }
+
+  .phase-selector {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    background: rgba(11,18,32,0.8); padding: 5px;
+    border-radius: 10px; border: 1px solid var(--border);
+  }
+  .phase-btn {
+    padding: 8px 14px; background: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px; color: var(--text-3);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .phase-btn:hover { color: var(--text-1); background: rgba(59,130,246,0.08); }
+  .phase-btn.active {
+    background: var(--blue); color: white;
+    box-shadow: 0 2px 8px rgba(59,130,246,0.4);
+  }
+  .phase-btn.active.p2 { background: var(--green); box-shadow: 0 2px 8px rgba(16,185,129,0.4); }
+  .phase-btn.active.p3 { background: var(--violet); box-shadow: 0 2px 8px rgba(139,92,246,0.4); }
+  .phase-btn.active.p4 { background: var(--amber); box-shadow: 0 2px 8px rgba(217,119,6,0.4); }
+  .phase-btn.active.p5 { background: var(--red); box-shadow: 0 2px 8px rgba(239,68,68,0.4); }
+  .phase-btn.active.all { background: var(--text-3); color: var(--bg-0); }
+
+  .arch-canvas-wrap {
+    position: relative;
+    background: rgba(11,18,32,0.6);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .arch-canvas { width: 100%; height: auto; display: block; }
+
+  /* Node states (SVG groups use .node class) */
+  .node rect, .node .node-bg { transition: all 0.35s ease; }
+  .node text { transition: fill 0.35s ease, opacity 0.35s ease; }
+  .node.inactive rect, .node.inactive .node-bg {
+    fill: rgba(30,41,59,0.5) !important; stroke: var(--text-4) !important; stroke-dasharray: 4,3;
+  }
+  .node.inactive text { fill: var(--text-4) !important; opacity: 0.55; }
+  .node.inactive .node-badge { opacity: 0.35; }
+  .node.entering rect, .node.entering .node-bg {
+    filter: drop-shadow(0 0 8px rgba(96,165,250,0.6));
+  }
+  .arch-edge { transition: stroke 0.35s ease, opacity 0.35s ease; }
+  .arch-edge.inactive { stroke: var(--text-4) !important; opacity: 0.3; stroke-dasharray: 4,3; }
+
+  .node { cursor: pointer; }
+  .node:hover rect { stroke-width: 2; }
+
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px;
+    font-size: 12px; color: var(--text-3);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--border); }
+
+  .capabilities-box {
+    margin-top: 14px; padding: 14px 18px;
+    background: rgba(11,18,32,0.8);
+    border: 1px solid var(--border);
+    border-radius: 10px; font-size: 13px;
+  }
+  .capabilities-box strong { color: var(--text-1); }
+  .capabilities-box .cap-list {
+    color: var(--text-2); margin-top: 6px;
+  }
+
+  /* ── Timeline ─────────────────────────────────────────────── */
+  .timeline {
+    background: rgba(15,23,42,0.5); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px 24px; margin-bottom: 32px;
+  }
+  .timeline-title {
+    font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text-3); margin-bottom: 14px; font-weight: 700;
+  }
+  .timeline-track { position: relative; height: 68px; }
+  .timeline-line {
+    position: absolute; left: 4%; right: 4%; top: 16px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--blue-soft) 0%, var(--green-soft) 25%, var(--violet-soft) 50%, var(--amber-soft) 75%, var(--red-soft) 100%);
+    opacity: 0.6; border-radius: 1px;
+  }
+  .timeline-step {
+    position: absolute; top: 0; transform: translateX(-50%);
+    text-align: center; width: 16%; cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  .timeline-step:hover { transform: translateX(-50%) translateY(-2px); }
+  .timeline-step .dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    margin: 8px auto 10px; border: 2px solid var(--bg-0);
+  }
+  .timeline-step.p1 .dot { background: var(--blue); box-shadow: 0 0 0 3px rgba(59,130,246,0.4); }
+  .timeline-step.p2 .dot { background: var(--green); box-shadow: 0 0 0 3px rgba(16,185,129,0.4); }
+  .timeline-step.p3 .dot { background: var(--violet); box-shadow: 0 0 0 3px rgba(139,92,246,0.4); }
+  .timeline-step.p4 .dot { background: var(--amber); box-shadow: 0 0 0 3px rgba(217,119,6,0.3); }
+  .timeline-step.p5 .dot { background: var(--red); box-shadow: 0 0 0 3px rgba(239,68,68,0.3); }
+
+  .timeline-step .label { font-size: 11px; font-weight: 700; color: var(--text-1); letter-spacing: 0.3px; }
+  .timeline-step .dur { font-size: 10.5px; color: var(--text-3); margin-top: 2px; }
+  .timeline-step.p1 { left: 10%; }
+  .timeline-step.p2 { left: 30%; }
+  .timeline-step.p3 { left: 50%; }
+  .timeline-step.p4 { left: 70%; }
+  .timeline-step.p5 { left: 90%; }
+
+  /* ── Phase cards ──────────────────────────────────────────── */
+  .phase {
+    border-radius: 16px; padding: 22px 26px;
+    margin-bottom: 18px; position: relative;
+    border: 1px solid var(--border);
+    background: var(--bg-1);
+    scroll-margin-top: 20px;
+  }
+  .phase.p1 { background: linear-gradient(180deg, rgba(59,130,246,0.08), rgba(15,23,42,0.6)); border-color: rgba(59,130,246,0.4); }
+  .phase.p2 { background: linear-gradient(180deg, rgba(16,185,129,0.06), rgba(15,23,42,0.6)); border-color: rgba(16,185,129,0.35); }
+  .phase.p3 { background: linear-gradient(180deg, rgba(139,92,246,0.06), rgba(15,23,42,0.6)); border-color: rgba(139,92,246,0.35); }
+  .phase.p4 { background: linear-gradient(180deg, rgba(217,119,6,0.05), rgba(15,23,42,0.6)); border-color: rgba(217,119,6,0.3); }
+  .phase.p5 { background: linear-gradient(180deg, rgba(239,68,68,0.05), rgba(15,23,42,0.6)); border-color: rgba(239,68,68,0.3); }
+
+  .phase-header {
+    display: flex; align-items: flex-start; gap: 18px; flex-wrap: wrap;
+    cursor: pointer; user-select: none;
+  }
+  .phase-num {
+    flex-shrink: 0; width: 58px; height: 58px;
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 800; color: white; letter-spacing: -0.5px;
+  }
+  .p1 .phase-num { background: var(--blue); box-shadow: 0 4px 14px rgba(59,130,246,0.4); }
+  .p2 .phase-num { background: var(--green); box-shadow: 0 4px 14px rgba(16,185,129,0.4); }
+  .p3 .phase-num { background: var(--violet); box-shadow: 0 4px 14px rgba(139,92,246,0.4); }
+  .p4 .phase-num { background: var(--amber); box-shadow: 0 4px 14px rgba(217,119,6,0.4); }
+  .p5 .phase-num { background: var(--red); box-shadow: 0 4px 14px rgba(239,68,68,0.4); }
+
+  .phase-title { flex: 1 1 420px; }
+  .phase-title h2 { margin: 0 0 6px; font-size: 22px; font-weight: 700; color: var(--text-1); }
+  .phase-title .sub { font-size: 14px; color: var(--text-2); margin: 0; }
+
+  .phase-meta {
+    display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
+    flex: 0 0 auto;
+  }
+  .dur-badge {
+    font-size: 12px; font-weight: 700; padding: 6px 12px;
+    border-radius: 8px; background: rgba(15,23,42,0.7);
+    border: 1px solid var(--border); color: var(--text-1);
+  }
+  .status-badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
+    text-transform: uppercase; padding: 4px 9px; border-radius: 6px;
+  }
+  .status-badge.now { background: rgba(59,130,246,0.18); color: var(--blue-soft); border: 1px solid rgba(59,130,246,0.4); }
+  .status-badge.next { background: rgba(16,185,129,0.15); color: var(--green-soft); border: 1px solid rgba(16,185,129,0.4); }
+  .status-badge.soon { background: rgba(139,92,246,0.15); color: var(--violet-soft); border: 1px solid rgba(139,92,246,0.4); }
+  .status-badge.later { background: rgba(217,119,6,0.12); color: var(--amber-soft); border: 1px solid rgba(217,119,6,0.3); }
+  .status-badge.backlog { background: rgba(239,68,68,0.12); color: var(--red-soft); border: 1px solid rgba(239,68,68,0.3); }
+
+  .collapse-toggle {
+    width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+    background: rgba(15,23,42,0.7); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text-3); flex-shrink: 0;
+    font-size: 18px; font-weight: 600; transition: transform 0.2s ease;
+  }
+  .phase.collapsed .collapse-toggle { transform: rotate(-90deg); }
+
+  .phase-body {
+    margin-top: 22px;
+    max-height: 3000px; overflow: hidden;
+    transition: max-height 0.35s ease, opacity 0.2s ease, margin-top 0.2s ease;
+  }
+  .phase.collapsed .phase-body {
+    max-height: 0; opacity: 0; margin-top: 0;
+  }
+
+  /* Dev experience box */
+  .dev-xp {
+    background: rgba(11,18,32,0.85);
+    border-left: 3px solid var(--blue-soft);
+    border-radius: 8px;
+    padding: 16px 20px; margin-bottom: 18px;
+    font-size: 13.5px;
+    color: var(--text-2);
+  }
+  .p2 .dev-xp { border-left-color: var(--green-soft); }
+  .p3 .dev-xp { border-left-color: var(--violet-soft); }
+  .p4 .dev-xp { border-left-color: var(--amber-soft); }
+  .p5 .dev-xp { border-left-color: var(--red-soft); }
+  .dev-xp .dev-xp-label {
+    font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text-3); font-weight: 700; margin-bottom: 8px;
+  }
+  .dev-xp code {
+    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px;
+    background: rgba(59,130,246,0.15); color: var(--blue-soft);
+    padding: 1px 6px; border-radius: 4px;
+  }
+
+  .arch-strip {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding: 14px 16px;
+    background: rgba(11,18,32,0.8);
+    border: 1px dashed var(--border);
+    border-radius: 10px; margin-bottom: 18px;
+    font-size: 12.5px; color: var(--text-2);
+  }
+  .arch-strip .node-pill {
+    padding: 4px 10px; background: rgba(15,23,42,0.9);
+    border-radius: 6px; border: 1px solid var(--border);
+    font-weight: 600; white-space: nowrap;
+  }
+  .arch-strip .node-pill.blue { border-color: rgba(59,130,246,0.5); color: var(--blue-soft); }
+  .arch-strip .node-pill.green { border-color: rgba(16,185,129,0.5); color: var(--green-soft); }
+  .arch-strip .node-pill.violet { border-color: rgba(139,92,246,0.5); color: var(--violet-soft); }
+  .arch-strip .node-pill.amber { border-color: rgba(217,119,6,0.5); color: var(--amber-soft); }
+  .arch-strip .node-pill.red { border-color: rgba(239,68,68,0.5); color: var(--red-soft); }
+  .arch-strip .node-pill.gray { border-color: var(--border); color: var(--text-3); font-weight: 500; opacity: 0.7; }
+  .arch-strip .arrow { color: var(--text-4); font-weight: 700; }
+  .arch-label {
+    font-size: 10.5px; letter-spacing: 0.6px; text-transform: uppercase;
+    color: var(--text-4); margin-right: 10px; font-weight: 700;
+  }
+
+  .phase-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .panel {
+    background: rgba(11,18,32,0.7); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 18px;
+  }
+  .panel-title {
+    font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase;
+    color: var(--text-3); font-weight: 700; margin-bottom: 10px;
+  }
+  .panel ul { margin: 0; padding: 0; list-style: none; }
+  .panel li {
+    font-size: 13px; color: var(--text-2);
+    padding: 4px 0 4px 18px; position: relative;
+  }
+  .panel li::before {
+    content: "→"; position: absolute; left: 0;
+    color: var(--blue-soft); font-weight: 700;
+  }
+  .panel.ships li::before { color: var(--green-soft); content: "✓"; }
+  .panel.new li::before { color: var(--blue-soft); content: "+"; font-size: 15px; line-height: 1; top: 5px; }
+  .panel.skip li::before { color: var(--red-soft); content: "✕"; }
+  .panel.value li::before { color: var(--amber-soft); content: "★"; }
+  .panel li em { font-style: normal; color: var(--text-3); font-size: 12px; }
+
+  .decisions-row {
+    margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px;
+    font-size: 11px; color: var(--text-3);
+  }
+  .decisions-row .d-pill {
+    padding: 3px 8px; background: rgba(59,130,246,0.12);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 5px; color: var(--blue-soft); font-weight: 700;
+  }
+  .decisions-row .d-label { color: var(--text-4); font-weight: 700; margin-right: 4px; }
+
+  /* ── Section divider ─────────────────────────────────────── */
+  .section-title {
+    font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--text-3); font-weight: 700; margin: 32px 0 12px 6px;
+  }
+  .section-title-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+    margin: 32px 0 12px 6px;
+  }
+  .section-title-row .section-title { margin: 0; }
+  .expand-all-btn {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-3); font-size: 11px; padding: 5px 12px;
+    border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: 600;
+  }
+  .expand-all-btn:hover { color: var(--text-1); background: rgba(59,130,246,0.08); }
+
+  /* ── FAQ ────────────────────────────────────────────────── */
+  .faq {
+    background: var(--bg-1); border: 1px solid var(--border);
+    border-radius: 14px; padding: 8px 20px; margin-top: 20px;
+  }
+  .faq-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .faq-item:last-child { border-bottom: none; }
+  .faq-q {
+    font-size: 14px; font-weight: 700; color: var(--text-1); cursor: pointer;
+    display: flex; gap: 10px; align-items: flex-start;
+    user-select: none;
+  }
+  .faq-q::before {
+    content: "▸"; color: var(--blue-soft); flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+  .faq-item.open .faq-q::before { transform: rotate(90deg); }
+  .faq-a {
+    margin-top: 8px; padding-left: 20px; font-size: 13px;
+    color: var(--text-2); display: none;
+  }
+  .faq-item.open .faq-a { display: block; }
+
+  /* ── Footer ─────────────────────────────────────────────── */
+  .footer {
+    margin-top: 40px; padding: 24px 28px;
+    background: var(--bg-1); border: 1px solid var(--border);
+    border-radius: 14px; display: flex; flex-wrap: wrap; gap: 20px;
+    align-items: flex-start; justify-content: space-between;
+  }
+  .footer .left { flex: 1 1 360px; }
+  .footer h3 { margin: 0 0 8px; font-size: 14px; color: var(--text-1); }
+  .footer p { margin: 0; font-size: 13px; color: var(--text-3); }
+  .link-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px; background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.4); border-radius: 8px;
+    color: var(--blue-soft); font-weight: 600; font-size: 13px;
+    text-decoration: none; transition: background 0.15s;
+  }
+  .link-btn:hover { background: rgba(59,130,246,0.25); }
+
+  /* ── Tooltip ───────────────────────────────────────────── */
+  .tip {
+    position: fixed; z-index: 100;
+    pointer-events: none;
+    background: #020617; color: var(--text-1);
+    border: 1px solid var(--blue-soft);
+    border-radius: 8px; padding: 10px 14px;
+    font-size: 12.5px; line-height: 1.5; max-width: 320px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    opacity: 0; transform: translateY(4px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .tip.show { opacity: 1; transform: translateY(0); }
+  .tip .tip-title {
+    font-weight: 700; color: var(--blue-soft);
+    margin-bottom: 4px; font-size: 12px; letter-spacing: 0.3px;
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 24px 16px 50px; }
+    h1 { font-size: 26px; }
+    .phase { padding: 18px 18px; }
+    .phase-num { width: 44px; height: 44px; font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- ═══════ HERO ═══════ -->
+    <section class="hero">
+      <div class="hero-inner">
+        <span class="kicker">ADO #18479 · Decisions AI Evaluation System</span>
+        <h1>Phased Delivery Roadmap</h1>
+        <p class="tagline">
+          The full system is comprehensive by design — but we're not building it all at once.
+          Each phase ships real, usable value on its own. Devs get a working benchmark runner in
+          <strong>week 1 via Claude</strong>; the polished web playground arrives in Phase 3 once the engine is proven.
+        </p>
+        <div class="meta-row">
+          <span class="meta-pill"><strong>Owner:</strong> Team Green</span>
+          <span class="meta-pill"><strong>Updated:</strong> 2026-04-21</span>
+          <span class="meta-pill"><strong>Scope:</strong> AI Recap &amp; AI Minutes to start with, then other AI features</span>
+          <span class="meta-pill"><strong>Target:</strong> Claude-driven runs live in ~1 week</span>
+        </div>
+        <div class="answer-box">
+          <div class="lead">Addressing the "this looks like a lot to build" concern</div>
+          The detailed architecture diagram shows the destination — every surface, every service, every
+          storage tier. This roadmap shows the path. Phase 1 is just an API + a Claude skill —
+          no frontend work, no database, no CI pipeline. Claude itself is the v1 playground.
+          The Angular web playground comes later (Phase 3) purely to open the tool up to the wider team.
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════ INTERACTIVE ARCHITECTURE EVOLUTION ═══════ -->
+    <section class="evolution">
+      <div class="evolution-header">
+        <div class="evolution-title">
+          <strong>Architecture evolution</strong> — click a phase to see what's built
+        </div>
+        <div class="phase-selector" role="tablist" id="phase-selector">
+          <button class="phase-btn p1 active" data-phase="1">Phase 1</button>
+          <button class="phase-btn p2" data-phase="2">Phase 2</button>
+          <button class="phase-btn p3" data-phase="3">Phase 3</button>
+          <button class="phase-btn p4" data-phase="4">Phase 4</button>
+          <button class="phase-btn p5" data-phase="5">Phase 5</button>
+          <button class="phase-btn all" data-phase="all">All</button>
+        </div>
+      </div>
+
+      <div class="arch-canvas-wrap">
+        <svg class="arch-canvas" viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#60A5FA"/>
+            </marker>
+            <marker id="arr-gray" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#64748B"/>
+            </marker>
+          </defs>
+
+          <!-- Row labels -->
+          <text x="12" y="50" font-size="10" font-weight="700" fill="#64748B" letter-spacing="1">ENTRY POINTS</text>
+          <text x="12" y="180" font-size="10" font-weight="700" fill="#64748B" letter-spacing="1">BACKEND</text>
+          <text x="12" y="270" font-size="10" font-weight="700" fill="#64748B" letter-spacing="1">EVAL</text>
+          <text x="12" y="360" font-size="10" font-weight="700" fill="#64748B" letter-spacing="1">DATA</text>
+
+          <!-- ============= ENTRY POINTS ROW (y=60-120) ============= -->
+
+          <!-- Claude Skill (P1) -->
+          <g class="node" data-enters="1" data-tip="claude-skill" transform="translate(140,60)">
+            <rect class="node-bg" width="130" height="60" rx="8" fill="rgba(59,130,246,0.15)" stroke="#3B82F6" stroke-width="1.5"/>
+            <text x="65" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#93C5FD">Claude Skill</text>
+            <text x="65" y="41" text-anchor="middle" font-size="10" fill="#BFDBFE">MCP server</text>
+            <text x="65" y="53" text-anchor="middle" font-size="9" fill="#60A5FA">/eval from Claude Code</text>
+            <rect class="node-badge" x="96" y="4" width="28" height="12" rx="3" fill="#3B82F6"/>
+            <text x="110" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P1</text>
+          </g>
+
+          <!-- Dev Playground (P3) -->
+          <g class="node" data-enters="3" data-tip="playground" transform="translate(290,60)">
+            <rect class="node-bg" width="130" height="60" rx="8" fill="rgba(139,92,246,0.15)" stroke="#8B5CF6" stroke-width="1.5"/>
+            <text x="65" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#C4B5FD">Dev Playground</text>
+            <text x="65" y="41" text-anchor="middle" font-size="10" fill="#DDD6FE">Angular — Decisions.Web</text>
+            <text x="65" y="53" text-anchor="middle" font-size="9" fill="#A78BFA">For QA / PM / devs</text>
+            <rect class="node-badge" x="96" y="4" width="28" height="12" rx="3" fill="#8B5CF6"/>
+            <text x="110" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P3</text>
+          </g>
+
+          <!-- PR Pipeline (P4) -->
+          <g class="node" data-enters="4" data-tip="pr-pipeline" transform="translate(440,60)">
+            <rect class="node-bg" width="130" height="60" rx="8" fill="rgba(217,119,6,0.15)" stroke="#D97706" stroke-width="1.5"/>
+            <text x="65" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#FCD34D">PR Pipeline</text>
+            <text x="65" y="41" text-anchor="middle" font-size="10" fill="#FDE68A">ADO YAML</text>
+            <text x="65" y="53" text-anchor="middle" font-size="9" fill="#FBBF24">Auto on PR</text>
+            <rect class="node-badge" x="96" y="4" width="28" height="12" rx="3" fill="#D97706"/>
+            <text x="110" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P4</text>
+          </g>
+
+          <!-- Scheduled Pipeline (P5) -->
+          <g class="node" data-enters="5" data-tip="scheduled" transform="translate(590,60)">
+            <rect class="node-bg" width="130" height="60" rx="8" fill="rgba(239,68,68,0.14)" stroke="#EF4444" stroke-width="1.5"/>
+            <text x="65" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#FCA5A5">Scheduled</text>
+            <text x="65" y="41" text-anchor="middle" font-size="10" fill="#FECACA">ADO nightly</text>
+            <text x="65" y="53" text-anchor="middle" font-size="9" fill="#F87171">always: true</text>
+            <rect class="node-badge" x="96" y="4" width="28" height="12" rx="3" fill="#EF4444"/>
+            <text x="110" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P5</text>
+          </g>
+
+          <!-- Production Sampling (P5) -->
+          <g class="node" data-enters="5" data-tip="prod-sampling" transform="translate(740,60)">
+            <rect class="node-bg" width="140" height="60" rx="8" fill="rgba(239,68,68,0.14)" stroke="#EF4444" stroke-width="1.5"/>
+            <text x="70" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#FCA5A5">Live Sampling</text>
+            <text x="70" y="41" text-anchor="middle" font-size="10" fill="#FECACA">~5% of prod traffic</text>
+            <text x="70" y="53" text-anchor="middle" font-size="9" fill="#F87171">GDPR local mode</text>
+            <rect class="node-badge" x="106" y="4" width="28" height="12" rx="3" fill="#EF4444"/>
+            <text x="120" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P5</text>
+          </g>
+
+          <!-- ============= BACKEND ROW (y=160-230) ============= -->
+
+          <!-- BenchmarkController (P1) -->
+          <g class="node" data-enters="1" data-tip="controller" transform="translate(220,160)">
+            <rect class="node-bg" width="170" height="70" rx="8" fill="rgba(59,130,246,0.15)" stroke="#3B82F6" stroke-width="1.5"/>
+            <text x="85" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#93C5FD">BenchmarkController</text>
+            <text x="85" y="41" text-anchor="middle" font-size="10" fill="#BFDBFE">MeetingCulture.AI.API</text>
+            <text x="85" y="55" text-anchor="middle" font-size="9" fill="#60A5FA">HTTP + SSE endpoints</text>
+            <rect class="node-badge" x="136" y="4" width="28" height="12" rx="3" fill="#3B82F6"/>
+            <text x="150" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P1</text>
+          </g>
+
+          <!-- BenchmarkService (P1) -->
+          <g class="node" data-enters="1" data-tip="service" transform="translate(420,160)">
+            <rect class="node-bg" width="170" height="70" rx="8" fill="rgba(59,130,246,0.15)" stroke="#3B82F6" stroke-width="1.5"/>
+            <text x="85" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#93C5FD">BenchmarkService</text>
+            <text x="85" y="41" text-anchor="middle" font-size="10" fill="#BFDBFE">Orchestration + SSE</text>
+            <text x="85" y="55" text-anchor="middle" font-size="9" fill="#60A5FA">SemaphoreSlim(5)</text>
+            <rect class="node-badge" x="136" y="4" width="28" height="12" rx="3" fill="#3B82F6"/>
+            <text x="150" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P1</text>
+          </g>
+
+          <!-- Recap/Minutes (existing — always on, gray) -->
+          <g class="node" data-enters="0" data-tip="recap-minutes" transform="translate(620,160)">
+            <rect class="node-bg" width="170" height="70" rx="8" fill="rgba(100,116,139,0.2)" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4,2"/>
+            <text x="85" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#CBD5E1">Recap / Minutes</text>
+            <text x="85" y="41" text-anchor="middle" font-size="10" fill="#94A3B8">Existing services</text>
+            <text x="85" y="55" text-anchor="middle" font-size="9" fill="#64748B">Reused — no duplication</text>
+            <rect class="node-badge" x="122" y="4" width="44" height="12" rx="3" fill="#64748B"/>
+            <text x="144" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">EXISTING</text>
+          </g>
+
+          <!-- ProdSampling svc (P5) -->
+          <g class="node" data-enters="5" data-tip="prodsvc" transform="translate(820,160)">
+            <rect class="node-bg" width="160" height="70" rx="8" fill="rgba(239,68,68,0.14)" stroke="#EF4444" stroke-width="1.5"/>
+            <text x="80" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#FCA5A5">ProdSamplingSvc</text>
+            <text x="80" y="41" text-anchor="middle" font-size="10" fill="#FECACA">Fire &amp; forget</text>
+            <text x="80" y="55" text-anchor="middle" font-size="9" fill="#F87171">No reason text stored</text>
+            <rect class="node-badge" x="126" y="4" width="28" height="12" rx="3" fill="#EF4444"/>
+            <text x="140" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P5</text>
+          </g>
+
+          <!-- ============= EVAL ROW (y=250-320) ============= -->
+
+          <!-- EvalServiceClient (P2) -->
+          <g class="node" data-enters="2" data-tip="evalclient" transform="translate(300,255)">
+            <rect class="node-bg" width="150" height="60" rx="8" fill="rgba(16,185,129,0.12)" stroke="#10B981" stroke-width="1.5"/>
+            <text x="75" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#6EE7B7">EvalServiceClient</text>
+            <text x="75" y="39" text-anchor="middle" font-size="10" fill="#A7F3D0">.NET HttpClient</text>
+            <text x="75" y="52" text-anchor="middle" font-size="9" fill="#34D399">Key Vault — MI auth</text>
+            <rect class="node-badge" x="116" y="4" width="28" height="12" rx="3" fill="#10B981"/>
+            <text x="130" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P2</text>
+          </g>
+
+          <!-- EvalService (P2) -->
+          <g class="node" data-enters="2" data-tip="evalservice" transform="translate(480,255)">
+            <rect class="node-bg" width="150" height="60" rx="8" fill="rgba(16,185,129,0.12)" stroke="#10B981" stroke-width="1.5"/>
+            <text x="75" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#6EE7B7">EvalService</text>
+            <text x="75" y="39" text-anchor="middle" font-size="10" fill="#A7F3D0">Python FastAPI</text>
+            <text x="75" y="52" text-anchor="middle" font-size="9" fill="#34D399">Azure Container App</text>
+            <rect class="node-badge" x="116" y="4" width="28" height="12" rx="3" fill="#10B981"/>
+            <text x="130" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P2</text>
+          </g>
+
+          <!-- Azure OpenAI judge (P2) -->
+          <g class="node" data-enters="2" data-tip="aoai" transform="translate(660,255)">
+            <rect class="node-bg" width="150" height="60" rx="8" fill="rgba(16,185,129,0.12)" stroke="#10B981" stroke-width="1.5"/>
+            <text x="75" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#6EE7B7">Azure OpenAI</text>
+            <text x="75" y="39" text-anchor="middle" font-size="10" fill="#A7F3D0">LLM judge — local mode</text>
+            <text x="75" y="52" text-anchor="middle" font-size="9" fill="#34D399">GDPR safe</text>
+            <rect class="node-badge" x="116" y="4" width="28" height="12" rx="3" fill="#10B981"/>
+            <text x="130" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P2</text>
+          </g>
+
+          <!-- ============= DATA ROW (y=335-400) ============= -->
+
+          <!-- Inline benchmarks (P1) -->
+          <g class="node" data-enters="1" data-tip="inline-bench" transform="translate(140,340)">
+            <rect class="node-bg" width="130" height="60" rx="8" fill="rgba(59,130,246,0.15)" stroke="#3B82F6" stroke-width="1.5"/>
+            <text x="65" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#93C5FD">Benchmarks</text>
+            <text x="65" y="38" text-anchor="middle" font-size="9.5" fill="#BFDBFE">Inline JSON in repo</text>
+            <text x="65" y="52" text-anchor="middle" font-size="8.5" fill="#60A5FA">(small set, fast iteration)</text>
+            <rect class="node-badge" x="96" y="4" width="28" height="12" rx="3" fill="#3B82F6"/>
+            <text x="110" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P1</text>
+          </g>
+
+          <!-- Eval prompt files (P2) -->
+          <g class="node" data-enters="2" data-tip="prompts" transform="translate(290,340)">
+            <rect class="node-bg" width="130" height="60" rx="8" fill="rgba(16,185,129,0.12)" stroke="#10B981" stroke-width="1.5"/>
+            <text x="65" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#6EE7B7">Eval Prompts</text>
+            <text x="65" y="38" text-anchor="middle" font-size="9.5" fill="#A7F3D0">.txt Mustache files</text>
+            <text x="65" y="52" text-anchor="middle" font-size="8.5" fill="#34D399">Drop-in to add metric</text>
+            <rect class="node-badge" x="96" y="4" width="28" height="12" rx="3" fill="#10B981"/>
+            <text x="110" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P2</text>
+          </g>
+
+          <!-- Benchmarks repo+Blob (P4) -->
+          <g class="node" data-enters="4" data-tip="benchmarks-git" transform="translate(440,340)">
+            <rect class="node-bg" width="140" height="60" rx="8" fill="rgba(217,119,6,0.15)" stroke="#D97706" stroke-width="1.5"/>
+            <text x="70" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#FCD34D">Benchmarks Repo</text>
+            <text x="70" y="38" text-anchor="middle" font-size="9.5" fill="#FDE68A">Git → CI → Blob</text>
+            <text x="70" y="52" text-anchor="middle" font-size="8.5" fill="#FBBF24">MI read at runtime</text>
+            <rect class="node-badge" x="106" y="4" width="28" height="12" rx="3" fill="#D97706"/>
+            <text x="120" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P4</text>
+          </g>
+
+          <!-- IndexedDB (P3) -->
+          <g class="node" data-enters="3" data-tip="indexeddb" transform="translate(600,340)">
+            <rect class="node-bg" width="130" height="60" rx="8" fill="rgba(139,92,246,0.14)" stroke="#8B5CF6" stroke-width="1.5"/>
+            <text x="65" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#C4B5FD">IndexedDB</text>
+            <text x="65" y="38" text-anchor="middle" font-size="9.5" fill="#DDD6FE">Dexie.js — browser</text>
+            <text x="65" y="52" text-anchor="middle" font-size="8.5" fill="#A78BFA">Dev Playground only</text>
+            <rect class="node-badge" x="96" y="4" width="28" height="12" rx="3" fill="#8B5CF6"/>
+            <text x="110" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P3</text>
+          </g>
+
+          <!-- Cosmos DB (P4) -->
+          <g class="node" data-enters="4" data-tip="cosmos" transform="translate(750,340)">
+            <rect class="node-bg" width="130" height="60" rx="8" fill="rgba(217,119,6,0.15)" stroke="#D97706" stroke-width="1.5"/>
+            <text x="65" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#FCD34D">Cosmos DB</text>
+            <text x="65" y="38" text-anchor="middle" font-size="9.5" fill="#FDE68A">Official runs only</text>
+            <text x="65" y="52" text-anchor="middle" font-size="8.5" fill="#FBBF24">Scores + metadata</text>
+            <rect class="node-badge" x="96" y="4" width="28" height="12" rx="3" fill="#D97706"/>
+            <text x="110" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="white">P4</text>
+          </g>
+
+          <!-- ============= EDGES ============= -->
+          <!-- Entry points → BenchmarkController -->
+          <path class="arch-edge" data-enters="1" d="M 205 120 L 205 150 L 305 150 L 305 160" stroke="#60A5FA" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)" stroke-dasharray="4,3"/>
+          <path class="arch-edge" data-enters="3" d="M 355 120 L 355 160" stroke="#A78BFA" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)" stroke-dasharray="4,3"/>
+          <path class="arch-edge" data-enters="4" d="M 505 120 L 505 150 L 305 150 L 305 160" stroke="#FBBF24" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)" stroke-dasharray="4,3"/>
+          <path class="arch-edge" data-enters="5" d="M 655 120 L 655 150 L 305 150 L 305 160" stroke="#FCA5A5" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)" stroke-dasharray="4,3"/>
+          <!-- Live sampling → ProdSamplingSvc -->
+          <path class="arch-edge" data-enters="5" d="M 810 120 L 810 160" stroke="#FCA5A5" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)" stroke-dasharray="4,3"/>
+
+          <!-- Backend internal -->
+          <path class="arch-edge" data-enters="1" d="M 390 195 L 420 195" stroke="#60A5FA" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)"/>
+          <path class="arch-edge" data-enters="1" d="M 590 195 L 620 195" stroke="#60A5FA" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)"/>
+          <!-- ProdSamplingSvc → EvalClient (P5 flow, horizontal at y=255) -->
+          <path class="arch-edge" data-enters="5" d="M 870 230 L 870 250 L 450 275 L 450 255" stroke="#FCA5A5" stroke-width="1.5" fill="none" opacity="0.6" stroke-dasharray="4,3"/>
+
+          <!-- BenchmarkService → EvalServiceClient -->
+          <path class="arch-edge" data-enters="2" d="M 505 230 L 505 245 L 380 245 L 380 255" stroke="#34D399" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)" stroke-dasharray="4,3"/>
+          <!-- EvalClient → EvalService -->
+          <path class="arch-edge" data-enters="2" d="M 450 285 L 480 285" stroke="#34D399" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)"/>
+          <!-- EvalService → Azure OpenAI -->
+          <path class="arch-edge" data-enters="2" d="M 630 285 L 660 285" stroke="#34D399" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)"/>
+          <!-- EvalService ↔ Prompt files -->
+          <path class="arch-edge" data-enters="2" d="M 500 315 L 500 340" stroke="#34D399" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)" stroke-dasharray="3,3"/>
+
+          <!-- BenchmarkService → inline benchmarks (P1) -->
+          <path class="arch-edge" data-enters="1" d="M 445 230 L 445 330 L 205 330 L 205 340" stroke="#60A5FA" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)" stroke-dasharray="4,3"/>
+          <!-- BenchmarkService → Benchmarks Repo (P4 — replaces inline) -->
+          <path class="arch-edge" data-enters="4" d="M 500 230 L 500 320 L 510 320 L 510 340" stroke="#FBBF24" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)" stroke-dasharray="4,3"/>
+          <!-- BenchmarkService → IndexedDB -->
+          <path class="arch-edge" data-enters="3" d="M 550 230 L 550 320 L 665 320 L 665 340" stroke="#A78BFA" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)" stroke-dasharray="4,3"/>
+          <!-- BenchmarkService → Cosmos -->
+          <path class="arch-edge" data-enters="4" d="M 585 230 L 585 325 L 815 325 L 815 340" stroke="#FBBF24" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)" stroke-dasharray="4,3"/>
+        </svg>
+
+        <div class="legend">
+          <div class="legend-item"><span class="legend-dot" style="background:rgba(59,130,246,0.35); border-color:#3B82F6"></span>Phase 1 (~1 week)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:rgba(16,185,129,0.35); border-color:#10B981"></span>Phase 2 (+1–1.5 wk)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:rgba(139,92,246,0.35); border-color:#8B5CF6"></span>Phase 3 (+1 wk)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:rgba(217,119,6,0.35); border-color:#D97706"></span>Phase 4 (+1–2 wk)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:rgba(239,68,68,0.35); border-color:#EF4444"></span>Phase 5 (later)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:rgba(100,116,139,0.3); border-color:#94A3B8; border-style:dashed"></span>Existing (not built in this project)</div>
+        </div>
+
+        <div class="capabilities-box" id="capabilities-box">
+          <!-- filled by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════ TIMELINE ═══════ -->
+    <section class="timeline">
+      <div class="timeline-title">Delivery timeline — five phases · click a dot to jump</div>
+      <div class="timeline-track">
+        <div class="timeline-line"></div>
+        <div class="timeline-step p1" data-jump="phase-1"><div class="dot"></div><div class="label">Phase 1</div><div class="dur">~1 week</div></div>
+        <div class="timeline-step p2" data-jump="phase-2"><div class="dot"></div><div class="label">Phase 2</div><div class="dur">+1–1.5 wk</div></div>
+        <div class="timeline-step p3" data-jump="phase-3"><div class="dot"></div><div class="label">Phase 3</div><div class="dur">+1 week</div></div>
+        <div class="timeline-step p4" data-jump="phase-4"><div class="dot"></div><div class="label">Phase 4</div><div class="dur">+1–2 wk</div></div>
+        <div class="timeline-step p5" data-jump="phase-5"><div class="dot"></div><div class="label">Phase 5</div><div class="dur">later</div></div>
+      </div>
+    </section>
+
+    <!-- ═══════ PHASE 1 ═══════ -->
+    <div class="section-title-row">
+      <div class="section-title">The quick win</div>
+      <button class="expand-all-btn" id="expand-all-btn">Expand all</button>
+    </div>
+
+    <section class="phase p1" id="phase-1">
+      <div class="phase-header" data-toggle>
+        <div class="phase-num">1</div>
+        <div class="phase-title">
+          <h2>API + Claude Skill — Claude is the v1 playground</h2>
+          <p class="sub">Ship just the backend. Claude drives the runs, formats the output, and writes shareable `.md` / `.csv` files. No frontend work.</p>
+        </div>
+        <div class="phase-meta">
+          <span class="dur-badge">~1 week</span>
+          <span class="status-badge now">Starts first</span>
+        </div>
+        <div class="collapse-toggle">▾</div>
+      </div>
+
+      <div class="phase-body">
+        <div class="dev-xp">
+          <div class="dev-xp-label">A developer's (or PM's) experience in Phase 1</div>
+          You open Claude Code / Cowork and type <code>/eval</code>. The skill walks you through a few quick
+          prompts — <em>which feature?</em> (Recap / Minutes), <em>which test scenario?</em> (e.g.
+          <code>no-agenda-transcript-only</code>, <code>full-agenda-with-chat</code>), and <em>which benchmark meetings?</em>
+          (all 5, or a single one for a fast check) — each with a sensible default so you can just hit Enter.
+          It also asks where to run against: <strong>local dev server</strong> (devs on their own branch) or a
+          <strong>shared dev/prod server</strong> (PMs, QA who don't run the API locally).
+          Claude spins up the benchmark run against the 5 benchmark meetings, streams progress in chat, and
+          writes <code>eval-run-2026-04-28.md</code> to your workspace. You open it: transcript, expected
+          output, and the model's output side-by-side for every benchmark. You spot that benchmark #3 dropped
+          an action item, tweak the prompt, run <code>/eval</code> again. <strong>2–5 min per iteration.</strong>
+        </div>
+
+        <div class="arch-strip">
+          <span class="arch-label">Call chain</span>
+          <span class="node-pill blue">Claude Code / Cowork</span>
+          <span class="arrow">→</span>
+          <span class="node-pill blue">/eval MCP server</span>
+          <span class="arrow">→</span>
+          <span class="node-pill blue">BenchmarkController</span>
+          <span class="arrow">→</span>
+          <span class="node-pill gray">Recap / Minutes (existing)</span>
+          <span class="arrow">→</span>
+          <span class="node-pill blue">Results (.md file)</span>
+        </div>
+
+        <div class="phase-grid">
+          <div class="panel ships">
+            <div class="panel-title">What ships</div>
+            <ul>
+              <li>BenchmarkController + BenchmarkService in MeetingCulture.AI.API</li>
+              <li><em>POST /api/Benchmark/run</em> (SSE)</li>
+              <li>MCP server wrapping the endpoints — <em>/eval</em>, <em>/eval-diff</em>, <em>/eval-explain</em></li>
+              <li>Benchmarks held inline as JSON in the API repo (small curated set)</li>
+              <li>Reuses existing <em>/api/MeetingRecap</em> and <em>/api/MeetingMinutes</em></li>
+            </ul>
+          </div>
+          <div class="panel skip">
+            <div class="panel-title">Deliberately NOT in Phase 1</div>
+            <ul>
+              <li>Python EvalService — no automated scoring yet</li>
+              <li>Angular Dev Playground — Claude is the UI</li>
+              <li>Cosmos, Blob, CI pipeline, PR pipeline</li>
+              <li>Scheduled runs, production sampling</li>
+            </ul>
+          </div>
+          <div class="panel value">
+            <div class="panel-title">Value delivered</div>
+            <ul>
+              <li>Prompt change → run all benchmarks → read output in ~2 min</li>
+              <li>Proves the "one engine, many surfaces" architecture end-to-end, cheaply</li>
+              <li>Forces benchmark schema to be real (meeting.json + test-case.json)</li>
+              <li>Claude can diff runs, summarise regressions, generate shareable reports</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="decisions-row">
+          <span class="d-label">Decisions exercised:</span>
+          <span class="d-pill">D2</span>
+          <span class="d-pill">D3 (partial)</span>
+          <span class="d-pill">D7</span>
+          <span class="d-pill">D8</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════ PHASE 2 ═══════ -->
+    <div class="section-title">Automated scoring</div>
+
+    <section class="phase p2 collapsed" id="phase-2">
+      <div class="phase-header" data-toggle>
+        <div class="phase-num">2</div>
+        <div class="phase-title">
+          <h2>Add Automated Eval — LLM-as-judge scoring</h2>
+          <p class="sub">Numeric scores + written judge reasoning appear alongside every output. Quality signal, not eyeballing.</p>
+        </div>
+        <div class="phase-meta">
+          <span class="dur-badge">+1–1.5 weeks</span>
+          <span class="status-badge next">Next up</span>
+        </div>
+        <div class="collapse-toggle">▾</div>
+      </div>
+
+      <div class="phase-body">
+        <div class="dev-xp">
+          <div class="dev-xp-label">A developer's experience in Phase 2</div>
+          Same <code>/eval</code> flow as before, but now Claude's output includes scores.
+          You see a table: <em>Benchmark #14 · Groundedness 2/5 · Completeness 3/5 · Reason:
+          "The generated summary omits the decision about hiring timeline"</em>. You now know
+          <strong>why</strong> it's wrong, not just <em>that</em> it's wrong. You run
+          <code>/eval-diff main</code> and Claude compares this branch against the main baseline.
+        </div>
+
+        <div class="arch-strip">
+          <span class="arch-label">Call chain (+new)</span>
+          <span class="node-pill blue">Claude Skill / MCP</span>
+          <span class="arrow">→</span>
+          <span class="node-pill blue">BenchmarkController</span>
+          <span class="arrow">→</span>
+          <span class="node-pill gray">Recap / Minutes</span>
+          <span class="arrow">→</span>
+          <span class="node-pill green">EvalServiceClient</span>
+          <span class="arrow">→</span>
+          <span class="node-pill green">EvalService (FastAPI)</span>
+          <span class="arrow">→</span>
+          <span class="node-pill green">Azure OpenAI judge</span>
+        </div>
+
+        <div class="phase-grid">
+          <div class="panel new">
+            <div class="panel-title">What's new in Phase 2</div>
+            <ul>
+              <li>Python EvalService on Azure Container App (scale-to-zero)</li>
+              <li>Azure AI Evaluation SDK — local mode only (GDPR locked)</li>
+              <li>2–3 metric .txt files: groundedness + feature-specific</li>
+              <li>EvalServiceClient (.NET) with Key Vault API key via MI</li>
+              <li>Scores + reasons rendered inline in Claude's <code>/eval</code> output</li>
+            </ul>
+          </div>
+          <div class="panel skip">
+            <div class="panel-title">Still NOT in this phase</div>
+            <ul>
+              <li>Durable storage — results still ephemeral / written to files</li>
+              <li>Angular Playground, PR pipeline, scheduled, prod sampling</li>
+            </ul>
+          </div>
+          <div class="panel value">
+            <div class="panel-title">Value delivered</div>
+            <ul>
+              <li>Objective quality signal — not "looks ok to me"</li>
+              <li>GDPR-safe architecture proven (local mode, EU residency, MI auth)</li>
+              <li>Adding a new metric = drop a new <em>.txt</em> file — no code change</li>
+              <li>Claude can now reason about score deltas, not just output deltas</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="decisions-row">
+          <span class="d-label">Decisions exercised:</span>
+          <span class="d-pill">D1</span>
+          <span class="d-pill">D5</span>
+          <span class="d-pill">D9</span>
+          <span class="d-pill">D10</span>
+          <span class="d-pill">D11</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════ PHASE 3 ═══════ -->
+    <div class="section-title">Open it up beyond devs</div>
+
+    <section class="phase p3 collapsed" id="phase-3">
+      <div class="phase-header" data-toggle>
+        <div class="phase-num">3</div>
+        <div class="phase-title">
+          <h2>Dev Playground — Angular UI in Decisions.Web</h2>
+          <p class="sub">Same backend, different skin. QA, PM, and designers can now run evals without Claude Code.</p>
+        </div>
+        <div class="phase-meta">
+          <span class="dur-badge">+1 week</span>
+          <span class="status-badge soon">Soon</span>
+        </div>
+        <div class="collapse-toggle">▾</div>
+      </div>
+
+      <div class="phase-body">
+        <div class="dev-xp">
+          <div class="dev-xp-label">A PM's experience in Phase 3</div>
+          A PM opens <em>Decisions.Web → Admin → Eval Playground</em>. She clicks "Run all benchmarks".
+          Progress bar streams — 5 benchmarks, ~2–5 min total. Scores + reasons appear in a table.
+          She exports to CSV to share with the product team. No Claude Code required, no API keys to
+          configure, no local setup.
+        </div>
+
+        <div class="arch-strip">
+          <span class="arch-label">Same backend, new surface</span>
+          <span class="node-pill violet">Angular Dev Playground</span>
+          <span class="arrow">→</span>
+          <span class="node-pill blue">BenchmarkController (existing)</span>
+          <span class="arrow">→</span>
+          <span class="node-pill green">EvalService (existing)</span>
+          <span class="arrow">→</span>
+          <span class="node-pill violet">IndexedDB (browser)</span>
+        </div>
+
+        <div class="phase-grid">
+          <div class="panel new">
+            <div class="panel-title">What's new in Phase 3</div>
+            <ul>
+              <li>Angular page in Decisions.Web — Eval Playground</li>
+              <li>One-click "Run all benchmarks" with SSE live progress</li>
+              <li>Scores + reasons in a sortable table, export to CSV / JSON</li>
+              <li>IndexedDB (Dexie.js) for browser-local run history</li>
+              <li>"Eval Sandbox" for ad-hoc runs (no save)</li>
+            </ul>
+          </div>
+          <div class="panel ships">
+            <div class="panel-title">Who this unlocks</div>
+            <ul>
+              <li>QA — pre-validate prompts before dev commits</li>
+              <li>PM / designer — sanity-check AI quality during planning</li>
+              <li>New devs — use the system without Claude Code setup</li>
+            </ul>
+          </div>
+          <div class="panel value">
+            <div class="panel-title">Value delivered</div>
+            <ul>
+              <li>Eval becomes a team tool, not just a dev tool</li>
+              <li>Evaluation reaches stakeholders before engineering handoff</li>
+              <li>Same engine as Claude Skill — no drift, no duplication</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="decisions-row">
+          <span class="d-label">Decisions exercised:</span>
+          <span class="d-pill">D2</span>
+          <span class="d-pill">D4</span>
+          <span class="d-pill">D6</span>
+          <span class="d-pill">D7</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════ PHASE 4 ═══════ -->
+    <div class="section-title">Durable + automated gates</div>
+
+    <section class="phase p4 collapsed" id="phase-4">
+      <div class="phase-header" data-toggle>
+        <div class="phase-num">4</div>
+        <div class="phase-title">
+          <h2>Durable Runs + PR Gate</h2>
+          <p class="sub">Official runs persist across time. Every PR auto-runs benchmarks and posts a comment with scores.</p>
+        </div>
+        <div class="phase-meta">
+          <span class="dur-badge">+1–2 weeks</span>
+          <span class="status-badge later">Later</span>
+        </div>
+        <div class="collapse-toggle">▾</div>
+      </div>
+
+      <div class="phase-body">
+        <div class="dev-xp">
+          <div class="dev-xp-label">A developer's experience in Phase 4</div>
+          You push a branch and open a PR. ADO runs the benchmark suite automatically.
+          ~4 minutes later, a comment appears on the PR: <em>"2 benchmarks regressed on groundedness.
+          Full report →"</em>. You click through to a Cosmos-backed report. Merging is now self-gating —
+          you don't need a human to ask "did you run evals?" because the answer is always visible.
+        </div>
+
+        <div class="arch-strip">
+          <span class="arch-label">New flows</span>
+          <span class="node-pill amber">ADO PR trigger</span>
+          <span class="arrow">→</span>
+          <span class="node-pill blue">BenchmarkController</span>
+          <span class="arrow">→</span>
+          <span class="node-pill amber">Cosmos DB</span>
+          <span class="arrow">→</span>
+          <span class="node-pill amber">PR comment</span>
+        </div>
+
+        <div class="phase-grid">
+          <div class="panel new">
+            <div class="panel-title">What's new in Phase 4</div>
+            <ul>
+              <li>Benchmarks move to Decisions.AI.Benchmarks Git repo</li>
+              <li>CI pipeline syncs Git → Azure Blob (MI-authed reads at runtime)</li>
+              <li>Cosmos DB as results store for official (non-playground) runs</li>
+              <li>PR pipeline YAML with path filter on prompt-related files</li>
+              <li>PR comment formatter — summary, regression flags, link to full report</li>
+            </ul>
+          </div>
+          <div class="panel ships">
+            <div class="panel-title">Developer experience</div>
+            <ul>
+              <li>No more "I'll paste eval results in the PR description"</li>
+              <li>Regressions surface automatically on every PR — self-gating merge</li>
+              <li>Official trend data accumulating in Cosmos for post-mortems</li>
+            </ul>
+          </div>
+          <div class="panel value">
+            <div class="panel-title">Value delivered</div>
+            <ul>
+              <li>Prompts can't silently regress — PRs catch it</li>
+              <li>GDPR-safe from day one: reason-text stored only for synthetic benchmarks</li>
+              <li>Benchmark set now version-controlled with full PR history</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="decisions-row">
+          <span class="d-label">Decisions exercised:</span>
+          <span class="d-pill">D3 (full)</span>
+          <span class="d-pill">D4</span>
+          <span class="d-pill">D9</span>
+          <span class="d-pill">D11 (reason rule)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════ PHASE 5 ═══════ -->
+    <div class="section-title">Nightly + production signal</div>
+
+    <section class="phase p5 collapsed" id="phase-5">
+      <div class="phase-header" data-toggle>
+        <div class="phase-num">5</div>
+        <div class="phase-title">
+          <h2>Scheduled Runs + Production Sampling</h2>
+          <p class="sub">Nightly baseline against main, plus ~5% sampling of live traffic — both flow through the same engine.</p>
+        </div>
+        <div class="phase-meta">
+          <span class="dur-badge">Later</span>
+          <span class="status-badge backlog">Backlog</span>
+        </div>
+        <div class="collapse-toggle">▾</div>
+      </div>
+
+      <div class="phase-body">
+        <div class="dev-xp">
+          <div class="dev-xp-label">What you see after Phase 5 ships</div>
+          A "Prompt quality over time" chart in Decisions.Web admin. A nightly report lands in
+          your inbox with scores against main. If a real customer's Recap regresses,
+          the sampling pipeline catches it within hours — not after the next release cycle.
+        </div>
+
+        <div class="arch-strip">
+          <span class="arch-label">New flows</span>
+          <span class="node-pill red">ADO nightly YAML</span>
+          <span class="arrow">→</span>
+          <span class="node-pill blue">BenchmarkController</span>
+          <span class="arrow">→</span>
+          <span class="node-pill amber">Cosmos (scheduled row)</span>
+          <span class="arch-label" style="margin-left: 14px">and</span>
+          <span class="node-pill red">Live Recap/Minutes response</span>
+          <span class="arrow">→</span>
+          <span class="node-pill red">ProdSamplingSvc (fire &amp; forget)</span>
+          <span class="arrow">→</span>
+          <span class="node-pill amber">Cosmos (scores only, no reasons)</span>
+        </div>
+
+        <div class="phase-grid">
+          <div class="panel new">
+            <div class="panel-title">What's new in Phase 5</div>
+            <ul>
+              <li>ADO scheduled pipeline (<em>always: true</em>) — daily baseline on main</li>
+              <li>ProductionSamplingService — ~5% sample rate, fire-and-forget wrapper</li>
+              <li>Cosmos schema extension: <em>surface</em> discriminator for prod rows</li>
+              <li>Reason text NOT stored for prod-sampling rows (GDPR — D11)</li>
+              <li>Tenant-level sampling rules scaffold (exact rules TBD)</li>
+            </ul>
+          </div>
+          <div class="panel ships">
+            <div class="panel-title">What unlocks</div>
+            <ul>
+              <li>Quality trends over days / weeks, not just per-PR</li>
+              <li>Real-world signal — "prompt passes synthetic tests but degrades in prod"</li>
+              <li>Foundation for SLOs on AI output quality</li>
+            </ul>
+          </div>
+          <div class="panel value">
+            <div class="panel-title">Why last</div>
+            <ul>
+              <li>Needs Cosmos + eval service stable (Phases 2–4)</li>
+              <li>GDPR / DPA review should accompany the prod sampling rollout</li>
+              <li>No value before P2 — nothing to schedule or sample with</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="decisions-row">
+          <span class="d-label">Decisions exercised:</span>
+          <span class="d-pill">D5</span>
+          <span class="d-pill">D6</span>
+          <span class="d-pill">D11 (prod rule)</span>
+          <span class="d-pill">D12</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════ FAQ ═══════ -->
+    <div class="section-title">Common questions from the team</div>
+    <section class="faq">
+      <div class="faq-item open">
+        <div class="faq-q" data-faq>What if Phase 2 takes longer than 1.5 weeks?</div>
+        <div class="faq-a">
+          Phase 1 keeps working on its own. The API + Claude Skill don't need the EvalService to produce
+          output — they just return the generated Recap/Minutes without scores. Team can keep iterating on
+          prompts with human review while P2 catches up. That's the point of phase independence.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" data-faq>Where does the benchmark data live during Phase 1?</div>
+        <div class="faq-a">
+          Inline JSON files in the MeetingCulture.AI.API repo — say
+          <code>resources/benchmarks/*.json</code>. We're explicitly <strong>not</strong> setting up the
+          Decisions.AI.Benchmarks Git repo + CI → Blob pipeline in P1. That's Phase 4 work. Keeping
+          benchmarks inline gets us a working runner in days instead of weeks. The schema stays the
+          same across P1 and P4 — only the storage location changes.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" data-faq>What's the smallest viable benchmark set for Phase 1?</div>
+        <div class="faq-a">
+          5 curated meetings covering the shape variety we care about (short 1:1, longer team meeting,
+          multi-speaker with decisions, edge case with no decisions). We expand to the full 20–30 benchmark
+          target across P1 and P2 as the schema stabilises.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" data-faq>When can we start getting real feedback on AI quality?</div>
+        <div class="faq-a">
+          After Phase 1 (~1 week): qualitative — devs can read outputs side-by-side.
+          After Phase 2 (~2.5 weeks): quantitative — scores + reasons for every output.
+          After Phase 4 (~5.5 weeks): PRs automatically flag regressions before merge.
+          After Phase 5: live production quality signal.
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ═══════ FOOTER ═══════ -->
+    <section class="footer">
+      <div class="left">
+        <h3>Full architecture — the destination</h3>
+        <p>
+          This roadmap shows the path. The detailed architecture diagram shows the destination:
+          5 surfaces, all services, all storage tiers, and every locked decision (D1–D12) inline.
+        </p>
+      </div>
+      <a class="link-btn" href="../architecture-diagram-detailed/" target="_blank" rel="noopener">
+        Open detailed architecture →
+      </a>
+    </section>
+
+  </div>
+
+  <!-- ═══════ TOOLTIP ═══════ -->
+  <div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+/* ═══ Architecture-evolution interactivity ═══════════════════════ */
+const phaseButtons = document.querySelectorAll('.phase-btn');
+const nodes = document.querySelectorAll('.arch-canvas .node');
+const edges = document.querySelectorAll('.arch-canvas .arch-edge');
+const capsBox = document.getElementById('capabilities-box');
+
+const CAPABILITIES = {
+  1: {
+    title: 'After Phase 1 (~1 week)',
+    text: 'Developers with Claude Code can run the full benchmark suite on any prompt version and read outputs side-by-side. No scores yet — pure human review. Everything else is still ahead.',
+    live: ['Claude Skill / MCP', 'BenchmarkController + Service', 'Recap/Minutes (reused)', 'Benchmarks inline JSON']
+  },
+  2: {
+    title: 'After Phase 2 (~2.5 weeks cumulative)',
+    text: 'Automated scoring + judge reasoning for every output. "Groundedness 2/5 — the summary omits the hiring-timeline decision." Dev loop now has a numeric quality signal, not just eyeballing.',
+    live: ['+ EvalServiceClient', '+ EvalService (Python FastAPI)', '+ Azure OpenAI judge (local mode)', '+ Eval prompt .txt files']
+  },
+  3: {
+    title: 'After Phase 3 (~3.5 weeks cumulative)',
+    text: 'Angular Dev Playground live in Decisions.Web. QA, PM, designers can run the exact same eval pipeline without any dev tooling — same backend, just a polished web UI. Results persist in IndexedDB.',
+    live: ['+ Angular Dev Playground (Decisions.Web)', '+ IndexedDB (browser-side result history)']
+  },
+  4: {
+    title: 'After Phase 4 (~5.5 weeks cumulative)',
+    text: 'Every PR self-gates. Regressions surface automatically. Benchmarks live in their own Git repo with CI-to-Blob sync. Cosmos holds the official run history for trend analysis.',
+    live: ['+ Decisions.AI.Benchmarks Git repo + CI', '+ Azure Blob Storage (benchmark source of truth)', '+ Cosmos DB (official run results)', '+ PR Pipeline (ADO YAML)', '+ PR comment formatter']
+  },
+  5: {
+    title: 'After Phase 5 (full destination)',
+    text: 'Nightly baseline against main + ~5% production sampling. Complete quality observability — synthetic + live signal. GDPR-locked: prod runs use local eval mode only; reason text never stored for prod rows.',
+    live: ['+ Scheduled Pipeline (ADO nightly)', '+ ProductionSamplingService (fire & forget)', '+ Live Recap/Minutes sampling surface']
+  },
+  all: {
+    title: 'Full system — all phases combined',
+    text: 'Every surface, every service, every storage tier. Five entry points all routing through one BenchmarkController. Evaluation happens in Python EvalService via Azure AI Evaluation SDK, local mode only. Results go to Cosmos (official) or IndexedDB (playground).',
+    live: ['All components in the detailed architecture diagram']
+  }
+};
+
+function setPhase(phase) {
+  phaseButtons.forEach(b => b.classList.toggle('active', b.dataset.phase === String(phase)));
+
+  nodes.forEach(n => {
+    const enters = Number(n.dataset.enters);
+    const show = (phase === 'all') || (enters === 0) || (enters <= Number(phase));
+    const entering = (String(enters) === String(phase));
+    n.classList.toggle('inactive', !show);
+    n.classList.toggle('entering', entering);
+  });
+
+  edges.forEach(e => {
+    const enters = Number(e.dataset.enters);
+    const show = (phase === 'all') || (enters <= Number(phase));
+    e.classList.toggle('inactive', !show);
+  });
+
+  const cap = CAPABILITIES[phase];
+  capsBox.innerHTML = `
+    <strong>${cap.title}</strong>
+    <div class="cap-list">${cap.text}</div>
+    <div class="cap-list" style="margin-top:8px; font-size:12px; color:#94A3B8">
+      <strong style="color:#CBD5E1">Live after this phase:</strong> ${cap.live.join(' · ')}
+    </div>
+  `;
+}
+
+phaseButtons.forEach(b => b.addEventListener('click', () => setPhase(b.dataset.phase)));
+setPhase(1); // default
+
+/* ═══ Timeline → scroll to phase ═══════════════════════ */
+document.querySelectorAll('.timeline-step').forEach(step => {
+  step.addEventListener('click', () => {
+    const id = step.dataset.jump;
+    const el = document.getElementById(id);
+    if (!el) return;
+    // Expand the target if collapsed
+    el.classList.remove('collapsed');
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Also sync the phase selector
+    const p = id.replace('phase-', '');
+    setPhase(p);
+  });
+});
+
+/* ═══ Phase card collapse/expand ═══════════════════════ */
+document.querySelectorAll('.phase-header[data-toggle]').forEach(h => {
+  h.addEventListener('click', (e) => {
+    // ignore clicks on the duration/status badges (no specific behaviour yet, but keep them inert)
+    const card = h.closest('.phase');
+    card.classList.toggle('collapsed');
+  });
+});
+
+const expandAllBtn = document.getElementById('expand-all-btn');
+let allExpanded = false;
+expandAllBtn.addEventListener('click', () => {
+  allExpanded = !allExpanded;
+  document.querySelectorAll('.phase').forEach(p => {
+    p.classList.toggle('collapsed', !allExpanded);
+  });
+  expandAllBtn.textContent = allExpanded ? 'Collapse all' : 'Expand all';
+});
+
+/* ═══ FAQ toggle ═══════════════════════ */
+document.querySelectorAll('.faq-q[data-faq]').forEach(q => {
+  q.addEventListener('click', () => q.parentElement.classList.toggle('open'));
+});
+
+/* ═══ Node tooltips (architecture evolution) ═══════════════════════ */
+const TOOLTIPS = {
+  'claude-skill': { t: 'Claude Skill — MCP server (Phase 1)', b: 'MCP server exposing /eval, /eval-diff, /eval-explain. Wraps the HTTP endpoints so developers can run benchmarks directly from Claude Code / Cowork. Claude formats output, writes .md / .csv files, diffs runs.' },
+  'playground': { t: 'Dev Playground — Angular (Phase 3)', b: 'Page in Decisions.Web. One-click Run All. SSE live progress. Scores + reasons in a sortable table. Export to CSV / JSON. Uses IndexedDB for browser-local run history. Purpose: let QA / PM / designers use the eval system without Claude Code.' },
+  'pr-pipeline': { t: 'PR Pipeline (Phase 4)', b: 'ADO YAML with path filter on prompt-related files. Auto-runs benchmarks on every PR and posts a structured comment with scores + regression flags. Self-gating merge.' },
+  'scheduled': { t: 'Scheduled Pipeline (Phase 5)', b: 'Nightly ADO pipeline with always: true. Runs the full benchmark suite against main every day. Results go to Cosmos DB as the official baseline trend.' },
+  'prod-sampling': { t: 'Live Traffic Sampling (Phase 5)', b: '~5% of live Recap/Minutes responses sampled for evaluation. GDPR locked to local evaluation mode only. Transcripts discarded after scoring. Cosmos stores scores + metadata — no reason text (Decision 11).' },
+  'controller': { t: 'BenchmarkController (Phase 1)', b: 'ASP.NET Core controller — the single entry point for all 5 surfaces (Claude Skill, Playground, PR, Scheduled, Production). HTTP + SSE endpoints.' },
+  'service': { t: 'BenchmarkService (Phase 1)', b: 'Core orchestration. Fetches benchmark files (inline at P1, from Blob at P4). Uses SemaphoreSlim(5) for parallel run limiting. Calls Recap/Minutes + EvalServiceClient. Streams progress via SSE.' },
+  'recap-minutes': { t: 'Recap / Minutes Services (existing)', b: 'Decision 8 (locked): no code duplication. The same /api/MeetingRecap and /api/MeetingMinutes endpoints used in production are called during evaluation. Ensures benchmark results reflect real production behaviour.' },
+  'prodsvc': { t: 'ProductionSamplingService (Phase 5)', b: 'Fire-and-forget wrapper around the eval pipeline for real production traffic. Never blocks user response. Strict GDPR rules: local mode only, no reason text stored in Cosmos.' },
+  'evalclient': { t: 'EvalServiceClient (Phase 2)', b: 'HTTP client wrapper (IHttpClientFactory named client). API Key from Key Vault via Managed Identity. Calls /evaluate on the Python EvalService.' },
+  'evalservice': { t: 'EvalService — Python FastAPI (Phase 2)', b: 'Azure Container App with scale-to-zero. Hosts the Azure AI Evaluation SDK (Python-only, which is why we need a separate service). Local mode only — GDPR safe. Internal ingress only.' },
+  'aoai': { t: 'Azure OpenAI — Judge (Phase 2)', b: 'Dedicated Azure OpenAI deployment used exclusively as the LLM judge. Separate from the production deployment so eval load does not affect production latency. Called in local mode via the Azure AI Evaluation SDK. Returns score (1–5) + reason.' },
+  'inline-bench': { t: 'Benchmarks — inline JSON (Phase 1)', b: 'Small curated set of benchmark meetings (meeting.json + test-case.json) stored inline in the MeetingCulture.AI.API repo. Keeps Phase 1 simple — no Git sync, no Blob setup. Replaced by the Decisions.AI.Benchmarks repo in Phase 4.' },
+  'prompts': { t: 'Eval Prompt files (Phase 2)', b: 'Plain .txt Mustache templates defining evaluation rubrics for the LLM judge. Decision 10: .txt instead of code so they\'re diffable in PRs, reviewable by non-devs, and tunable without redeploy. Adding a metric = dropping a new .txt file.' },
+  'benchmarks-git': { t: 'Benchmarks Repo — Git + Blob (Phase 4)', b: 'Decisions.AI.Benchmarks Git repo as source of truth, CI pipeline syncs to Azure Blob on every merge to main. BenchmarkService reads from Blob at runtime via Managed Identity. Decision 3.' },
+  'indexeddb': { t: 'IndexedDB — Dexie.js (Phase 3)', b: 'Client-side storage for the Dev Playground. Persists between page reloads but never sent to any server. GDPR safe (synthetic benchmark data only).' },
+  'cosmos': { t: 'Cosmos DB — official runs (Phase 4)', b: 'Stores eval scores + metadata for official runs (PR, Scheduled, Production). Never stores raw transcripts. Reason text is stored for synthetic benchmarks but NOT for production sampling rows (Decision 11).' }
+};
+
+const tipEl = document.getElementById('tip');
+document.querySelectorAll('.arch-canvas .node').forEach(n => {
+  const key = n.dataset.tip;
+  if (!key || !TOOLTIPS[key]) return;
+  n.addEventListener('mouseenter', (e) => {
+    const t = TOOLTIPS[key];
+    tipEl.innerHTML = `<div class="tip-title">${t.t}</div>${t.b}`;
+    tipEl.classList.add('show');
+  });
+  n.addEventListener('mousemove', (e) => {
+    let x = e.clientX + 14, y = e.clientY + 14;
+    const r = tipEl.getBoundingClientRect();
+    if (x + r.width > window.innerWidth - 10) x = e.clientX - r.width - 14;
+    if (y + r.height > window.innerHeight - 10) y = e.clientY - r.height - 14;
+    tipEl.style.left = x + 'px';
+    tipEl.style.top = y + 'px';
+  });
+  n.addEventListener('mouseleave', () => tipEl.classList.remove('show'));
+});
+
+/* ═══ Keyboard navigation ═══════════════════════ */
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  const phases = ['1','2','3','4','5','all'];
+  const current = document.querySelector('.phase-btn.active')?.dataset.phase;
+  const idx = phases.indexOf(current);
+  if (e.key === 'ArrowRight' && idx < phases.length - 1) { setPhase(phases[idx+1]); e.preventDefault(); }
+  if (e.key === 'ArrowLeft' && idx > 0) { setPhase(phases[idx-1]); e.preventDefault(); }
+});
+</script>
+</body>
+</html>
